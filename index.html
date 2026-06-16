@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>O1 AI 游戏教练 - 小孩玩家画像五版 Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #08090d;
+      --ink: #f8f4ea;
+      --muted: rgba(248,244,234,.68);
+      --line: rgba(255,255,255,.16);
+      --red: #ff3347;
+      --gold: #f2c96b;
+      --cyan: #36e7ff;
+      --lime: #bbff35;
+      --paper: rgba(10,12,18,.74);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255,51,71,.26), transparent 28rem),
+        radial-gradient(circle at 90% 12%, rgba(54,231,255,.18), transparent 26rem),
+        linear-gradient(145deg, #050507 0%, #0d0e14 48%, #090509 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(to bottom, #000 0%, transparent 80%);
+    }
+
+    a { color: inherit; }
+
+    .shell {
+      width: min(1480px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 22px 0 56px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 8px 0 22px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--ink);
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.24);
+      background: linear-gradient(145deg, var(--red), #16191f 55%, var(--cyan));
+      box-shadow: 0 0 34px rgba(255,51,71,.32);
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 18px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .intro-main,
+    .intro-side {
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.38);
+      backdrop-filter: blur(18px);
+      padding: clamp(22px, 3vw, 38px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .intro-main::after {
+      content: "";
+      position: absolute;
+      right: -9rem;
+      top: -9rem;
+      width: 18rem;
+      height: 18rem;
+      border: 1px solid rgba(242,201,107,.24);
+      transform: rotate(28deg);
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      max-width: 940px;
+      font-size: clamp(44px, 7vw, 98px);
+      line-height: .92;
+      letter-spacing: 0;
+    }
+
+    .lead {
+      max-width: 780px;
+      color: rgba(248,244,234,.76);
+      font-size: clamp(17px, 1.6vw, 22px);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .pill-row,
+    .version-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    .pill,
+    .version-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.16);
+      color: rgba(248,244,234,.75);
+      background: rgba(255,255,255,.055);
+      font-size: 12px;
+      font-weight: 900;
+      text-decoration: none;
+    }
+
+    .version-nav a:hover {
+      border-color: var(--gold);
+      color: var(--ink);
+    }
+
+    .intro-side h2 {
+      margin: 0 0 16px;
+      font-size: 24px;
+      line-height: 1.12;
+    }
+
+    .signal {
+      display: grid;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .signal div {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255,255,255,.1);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .signal b { color: var(--ink); }
+
+    .gol {
+      --accent: #f2c96b;
+      margin: 0 0 18px;
+      min-height: 720px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(242,201,107,.28);
+      background-image:
+        linear-gradient(90deg, rgba(2,3,7,.96) 0%, rgba(2,3,7,.74) 39%, rgba(2,3,7,.16) 78%),
+        url("./assets/style-02-premium-card.png");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 26px 96px rgba(0,0,0,.46);
+      isolation: isolate;
+    }
+
+    .gol::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 24% 22%, rgba(242,201,107,.24), transparent 22rem),
+        repeating-linear-gradient(90deg, transparent 0 16px, rgba(255,255,255,.04) 16px 17px);
+      mix-blend-mode: screen;
+      animation: sweep 8s ease-in-out infinite alternate;
+    }
+
+    .gol-inner {
+      min-height: inherit;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 420px;
+      gap: 22px;
+      padding: clamp(26px, 4vw, 58px);
+      align-items: end;
+    }
+
+    .gol h2 {
+      margin: 20px 0 14px;
+      width: min(860px, 100%);
+      font-size: clamp(58px, 9vw, 130px);
+      line-height: .86;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    .gol-sub {
+      width: min(760px, 100%);
+      margin: 0;
+      color: var(--accent);
+      font-size: clamp(22px, 2.8vw, 38px);
+      line-height: 1.14;
+      font-weight: 950;
+    }
+
+    .gol-copy {
+      width: min(680px, 100%);
+      margin-top: 16px;
+      color: rgba(248,244,234,.78);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .keyword-stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .keyword {
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(0,0,0,.48);
+      backdrop-filter: blur(14px);
+    }
+
+    .keyword small {
+      display: block;
+      color: rgba(248,244,234,.48);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .keyword b {
+      display: block;
+      margin-top: 8px;
+      color: var(--accent);
+      font-size: clamp(28px, 3.3vw, 48px);
+      line-height: 1;
+    }
+
+    .keyword span {
+      display: block;
+      margin-top: 10px;
+      color: rgba(248,244,234,.72);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .gol-pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 28px;
+      width: min(820px, 100%);
+    }
+
+    .gol-pipeline div {
+      padding: 13px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.42);
+      color: rgba(248,244,234,.7);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .gol-pipeline b {
+      display: block;
+      color: var(--ink);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .pack {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      overflow: hidden;
+    }
+
+    .pack-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 4px 2px 18px;
+    }
+
+    .pack-head h2 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 54px);
+      line-height: .98;
+    }
+
+    .pack-head p {
+      max-width: 560px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: right;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(340px, .84fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .hero,
+    .coach-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 340px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.42);
+      box-shadow: 0 20px 80px rgba(0,0,0,.36);
+    }
+
+    .hero {
+      min-height: 720px;
+      isolation: isolate;
+      background-image:
+        linear-gradient(90deg, rgba(3,4,8,.96) 0%, rgba(3,4,8,.68) 42%, rgba(3,4,8,.1) 78%),
+        var(--hero-img);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 18px, rgba(255,255,255,.035) 18px 19px),
+        linear-gradient(135deg, rgba(255,51,71,.16), transparent 48%, rgba(54,231,255,.14));
+      mix-blend-mode: screen;
+      animation: sweep 7s ease-in-out infinite alternate;
+    }
+
+    @keyframes sweep {
+      from { transform: translateX(-18px); opacity: .42; }
+      to { transform: translateX(20px); opacity: .9; }
+    }
+
+    .hero-inner {
+      min-height: inherit;
+      padding: clamp(24px, 4vw, 54px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      padding: 8px 10px;
+      color: var(--accent);
+      border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+      background: rgba(0,0,0,.34);
+      font-size: 12px;
+      font-weight: 950;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    .hero h3 {
+      width: min(780px, 100%);
+      margin: 26px 0 12px;
+      font-size: clamp(52px, 8vw, 118px);
+      line-height: .88;
+      letter-spacing: 0;
+    }
+
+    .hero .subtitle {
+      width: min(720px, 100%);
+      color: var(--accent);
+      font-size: clamp(21px, 2.6vw, 36px);
+      line-height: 1.16;
+      font-weight: 950;
+      margin: 0;
+    }
+
+    .hero .coach {
+      width: min(680px, 100%);
+      margin-top: 16px;
+      color: rgba(248,244,234,.78);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 790px;
+    }
+
+    .tag {
+      padding: 7px 10px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(0,0,0,.38);
+      color: rgba(248,244,234,.78);
+      font-size: 12px;
+      font-weight: 900;
+      backdrop-filter: blur(10px);
+    }
+
+    .power {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 28px;
+      max-width: 820px;
+    }
+
+    .power div {
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: rgba(0,0,0,.46);
+      backdrop-filter: blur(12px);
+    }
+
+    .power b {
+      display: block;
+      color: var(--accent);
+      font-size: clamp(25px, 3vw, 42px);
+      line-height: 1;
+    }
+
+    .power span {
+      display: block;
+      margin-top: 7px;
+      color: rgba(248,244,234,.65);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .side {
+      display: grid;
+      gap: 14px;
+    }
+
+    .coach-card {
+      padding: 24px;
+      min-height: 220px;
+    }
+
+    .coach-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+
+    .coach-card h4 {
+      margin: 14px 0 10px;
+      font-size: clamp(22px, 2vw, 30px);
+      line-height: 1.12;
+    }
+
+    .coach-card p {
+      margin: 0;
+      color: rgba(248,244,234,.72);
+      font-size: 14px;
+      line-height: 1.68;
+    }
+
+    .meter {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .meter-row {
+      display: grid;
+      grid-template-columns: 86px 1fr 64px;
+      align-items: center;
+      gap: 10px;
+      color: rgba(248,244,234,.72);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .bar {
+      height: 8px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.08);
+      overflow: hidden;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: var(--v);
+      background: linear-gradient(90deg, var(--accent), rgba(255,255,255,.85));
+      box-shadow: 0 0 22px color-mix(in srgb, var(--accent) 52%, transparent);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .mini {
+      min-height: 280px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(150deg, color-mix(in srgb, var(--accent) 18%, transparent), transparent 42%),
+        rgba(0,0,0,.38);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mini .num {
+      display: block;
+      margin: 18px 0 8px;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--accent);
+      font-size: clamp(54px, 6vw, 88px);
+      line-height: .86;
+      font-weight: 950;
+    }
+
+    .mini h4 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.12;
+    }
+
+    .mini p {
+      margin: 0;
+      color: rgba(248,244,234,.7);
+      font-size: 13px;
+      line-height: 1.68;
+    }
+
+    .neon { --accent: #36e7ff; --hero-img: url("./assets/style-01-neon-arcade.png"); }
+    .premium { --accent: #f2c96b; --hero-img: url("./assets/style-02-premium-card.png"); }
+    .manga { --accent: #ff3347; --hero-img: url("./assets/style-03-manga-impact.png"); }
+    .dashboard { --accent: #7cc8ff; --hero-img: url("./assets/style-04-ai-dashboard.png"); }
+    .graffiti { --accent: #bbff35; --hero-img: url("./assets/style-05-street-graffiti.png"); }
+
+    .premium .hero { background-image: linear-gradient(90deg, rgba(4,3,2,.97) 0%, rgba(4,3,2,.68) 42%, rgba(4,3,2,.06) 78%), var(--hero-img); }
+    .manga .pack, .manga .coach-card, .manga .mini { border-color: rgba(255,255,255,.24); }
+    .dashboard .pack { background: rgba(226,240,255,.08); }
+    .dashboard .hero { background-image: linear-gradient(90deg, rgba(2,6,12,.9) 0%, rgba(2,6,12,.62) 44%, rgba(2,6,12,.08) 80%), var(--hero-img); }
+    .graffiti .hero { background-image: linear-gradient(90deg, rgba(5,6,3,.94) 0%, rgba(5,6,3,.62) 42%, rgba(5,6,3,.08) 80%), var(--hero-img); }
+
+    .sources {
+      margin-top: 20px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      background: rgba(0,0,0,.34);
+      color: rgba(248,244,234,.56);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .sources strong { color: var(--ink); }
+
+    @media (max-width: 1040px) {
+      .intro,
+      .grid,
+      .gol-inner { grid-template-columns: 1fr; }
+      .pack-head { align-items: flex-start; flex-direction: column; }
+      .pack-head p { text-align: left; }
+      .hero { min-height: 680px; }
+      .gol { min-height: auto; }
+      .gol-inner { align-items: start; }
+    }
+
+    @media (max-width: 720px) {
+      .shell { width: min(100vw - 18px, 460px); padding-top: 12px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .intro-main,
+      .intro-side,
+      .pack { padding: 14px; }
+      .hero { min-height: 680px; background-position: 60% center; }
+      .hero-inner { padding: 20px; }
+      .power { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gol-pipeline { grid-template-columns: 1fr; }
+      .mini-grid { grid-template-columns: 1fr; }
+      .meter-row { grid-template-columns: 70px 1fr 54px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="logo">O1</span> AI GAME COACH · PLAYER IDENTITY CARDS</div>
+      <div>CASE · 曾卓君 XIAOHAI · FGC VETERAN PROFILE</div>
+    </header>
+
+    <section class="intro">
+      <div class="intro-main">
+        <span class="eyebrow" style="--accent:#f2c96b">产品定位 Demo</span>
+        <h1>先抓住三个词，再把玩家的一生讲清楚。</h1>
+        <p class="lead">
+          O1 接入 Steam、主机平台、赛事 API 或游戏数据后，不直接扔胜率表。LLM 先从荣誉、打法、性格、年龄阶段、消费投入和训练强度里，
+          提炼出最能让本人、朋友、陌生人都有感觉的三个关键词，再用 AI 教练的口吻把它润色成一张 Game of Life。
+        </p>
+        <div class="pill-row">
+          <span class="pill">画像核心：跨项目老将</span>
+          <span class="pill">打法标签：中距离读秒</span>
+          <span class="pill">肝度：街机房级</span>
+          <span class="pill">投入：职业生产资料型</span>
+          <span class="pill">建议：从冠军转向体系输出</span>
+        </div>
+        <nav class="version-nav" aria-label="五个视觉版本">
+          <a href="#v1">01 霓虹街机</a>
+          <a href="#v2">02 黑金收藏卡</a>
+          <a href="#v3">03 漫画冲击页</a>
+          <a href="#v4">04 AI 教练仪表盘</a>
+          <a href="#v5">05 街头涂鸦贴纸</a>
+        </nav>
+      </div>
+      <aside class="intro-side">
+        <h2>Game of Life 的关键，不是信息多，而是命中。</h2>
+        <p class="lead" style="font-size:15px">
+          这张卡应该像朋友突然说中你：你原来不是“玩得久”，你是“把一类游戏活成了性格”。
+        </p>
+        <div class="signal">
+          <div><span>输入</span><b>平台数据、游戏记录、消费、内容行为</b></div>
+          <div><span>中间层</span><b>LLM 提炼三个可传播关键词</b></div>
+          <div><span>表达</span><b>润色、锐评、吹捧，但不浮夸</b></div>
+          <div><span>输出</span><b>Game of Life C 位卡 + 组图</b></div>
+          <div><span>后续</span><b>AI 教练给发展建议</b></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="gol" id="game-of-life">
+      <div class="gol-inner">
+        <div>
+          <span class="eyebrow">Game of Life · Xiaohai</span>
+          <h2>三个词<br>够朋友记住你</h2>
+          <p class="gol-sub">老派底子、跨作迁移、冠军心脏。</p>
+          <p class="gol-copy">
+            O1 教练判断：小孩最能打动人的地方，不是某个冠军，而是“从街机房走出来的人，到了新游戏、新时代，还是能把比赛拖进自己的节奏”。
+            这张卡不负责列数据，它负责把数据背后的那个人说准。
+          </p>
+          <div class="gol-pipeline">
+            <div><b>01 原始数据</b>比赛荣誉、角色池、对局节奏、训练时长、消费结构、内容行为。</div>
+            <div><b>02 三个关键词</b>从数据里提炼最能被记住、被转述、被认同的身份标签。</div>
+            <div><b>03 教练化表达</b>一句吹捧，一句锐评，一句建议，真实、克制、能分享。</div>
+          </div>
+        </div>
+        <div class="keyword-stack">
+          <article class="keyword">
+            <small>Keyword 01</small>
+            <b>老派底子</b>
+            <span>不是“玩得久”，是从小被街机规则训练出来的反应、距离和耐心。</span>
+          </article>
+          <article class="keyword">
+            <small>Keyword 02</small>
+            <b>跨作迁移</b>
+            <span>KOF 的根，街霸的果。换游戏不等于重练，他会把胜利习惯搬家。</span>
+          </article>
+          <article class="keyword">
+            <small>Keyword 03</small>
+            <b>冠军心脏</b>
+            <span>强敌、赛点、新版本都压不住他。越关键，越像回到熟悉的机台前。</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pack neon" id="v1">
+      <div class="pack-head">
+        <h2>01 霓虹街机王座</h2>
+        <p>最适合 FGC、街机、硬核竞技玩家。视觉像深夜街机房里的冠军档案，年轻玩家第一眼会觉得“这人是真的从机台里打出来的”。</p>
+      </div>
+      <div class="grid">
+        <article class="hero">
+          <div class="hero-inner">
+            <div>
+              <span class="eyebrow">C 位分享卡 · Arcade Crown</span>
+              <h3>小孩<br>Xiaohai</h3>
+              <p class="subtitle">他不是练一个版本，他是把格斗游戏这件事练成了本能。</p>
+              <p class="coach">O1 教练评语：37 岁还能在新项目里夺冠，说明他的强不是反应快这么简单。真正可怕的是，别人换游戏像重开账号，他换游戏像换一把已经磨过的刀。</p>
+            </div>
+            <div>
+              <div class="tag-cloud">
+                <span class="tag">KOF 历史级选手</span>
+                <span class="tag">Street Fighter 6 EWC 卫冕</span>
+                <span class="tag">童年街机基因</span>
+                <span class="tag">左手摇杆记忆</span>
+                <span class="tag">强自信，能调整</span>
+              </div>
+              <div class="power">
+                <div><b>6岁</b><span>开始接触格斗游戏，不是爱好，是底层系统</span></div>
+                <div><b>18岁</b><span>国际大赛登顶，少年成名不是滤镜</span></div>
+                <div><b>2连</b><span>EWC 街霸6 卫冕，跨项目仍能收割</span></div>
+                <div><b>20年+</b><span>长期高压竞技续航，肝度拉满</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+        <div class="side">
+          <article class="coach-card">
+            <span class="eyebrow">玩家定位</span>
+            <h4>跨项目冠军型，靠基本功迁移，不靠版本红利吃饭。</h4>
+            <p>他最像 O1 里“老派底层能力极厚”的玩家：熟悉对手节奏，愿意忍，关键帧敢压，落后时不急着证明自己。</p>
+          </article>
+          <article class="coach-card">
+            <span class="eyebrow">画像雷达</span>
+            <h4>强度不是一根柱子，是一组习惯。</h4>
+            <div class="meter">
+              <div class="meter-row"><span>荣誉</span><i class="bar"><span style="--v:98%"></span></i><b>S+</b></div>
+              <div class="meter-row"><span>打法</span><i class="bar"><span style="--v:92%"></span></i><b>稳狠</b></div>
+              <div class="meter-row"><span>肝度</span><i class="bar"><span style="--v:96%"></span></i><b>极高</b></div>
+              <div class="meter-row"><span>氪金</span><i class="bar"><span style="--v:70%"></span></i><b>实用</b></div>
+              <div class="meter-row"><span>性格</span><i class="bar"><span style="--v:88%"></span></i><b>自信</b></div>
+            </div>
+          </article>
+          <article class="coach-card">
+            <span class="eyebrow">后续建议</span>
+            <h4>别只继续证明还能赢，要开始把“怎么赢”产品化。</h4>
+            <p>继续冲冠军当然重要，但更大的价值是把跨项目迁移方法、心态调整和对局阅读做成训练体系。小孩的下一步，不只是选手，是中国 FGC 的方法论出口。</p>
+          </article>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini"><span class="eyebrow">荣誉翻译</span><span class="num">S+</span><h4>奖杯不是摆设，是跨版本还活着的证明。</h4><p>O1 不写“拿过很多冠军”，而写“版本换了，人还在决赛桌上”。</p></article>
+        <article class="mini"><span class="eyebrow">消费画像</span><span class="num">¥</span><h4>钱没花在花哨上，花在能多赢一局的地方。</h4><p>外设、差旅、训练时间、内容产出，属于职业生产资料型投入。</p></article>
+        <article class="mini"><span class="eyebrow">性格判断</span><span class="num">CALM</span><h4>嘴上有锋芒，手上不乱按。</h4><p>自信不是装出来的，是二十多年对局之后形成的稳定自我评价。</p></article>
+      </div>
+    </section>
+
+    <section class="pack premium" id="v2">
+      <div class="pack-head">
+        <h2>02 黑金冠军收藏卡</h2>
+        <p>适合强荣誉、强身份、适合转发炫耀的玩家。像一张“我不是普通玩家，我有档案编号”的高端收藏卡。</p>
+      </div>
+      <div class="grid">
+        <article class="hero">
+          <div class="hero-inner">
+            <div>
+              <span class="eyebrow">C 位分享卡 · Legacy Card</span>
+              <h3>冠军不是结论<br>是习惯</h3>
+              <p class="subtitle">小孩的职业价值，不在某一年赢了谁，而在他一直能把新战场打成老地方。</p>
+              <p class="coach">O1 教练评语：年轻选手拼爆发，他拼维护。维护状态、维护心态、维护对游戏的判断力。这个年纪还能卫冕，已经不是“手感好”，是职业资产厚到换项目都能复利。</p>
+            </div>
+            <div class="power">
+              <div><b>EVO</b><span>KOF 时代荣誉，老本行不是情怀，是根基</span></div>
+              <div><b>EWC</b><span>街霸6 双冠，证明不是只能守旧</span></div>
+              <div><b>37</b><span>年龄不再是劣势，而是读局资本</span></div>
+              <div><b>FGC</b><span>从选手个人，长成赛区符号</span></div>
+            </div>
+          </div>
+        </article>
+        <div class="side">
+          <article class="coach-card"><span class="eyebrow">玩家身份</span><h4>“格斗游戏老钱”：不是突然火，是一直值钱。</h4><p>这类画像适合做 O1 的高阶玩家档案，强调身份沉淀和长期稀缺性。</p></article>
+          <article class="coach-card"><span class="eyebrow">训练处方</span><h4>减少无效加练，保留赛点手感。</h4><p>老将最大敌人不是不会打，是为了安心而过量训练。建议把训练切成对手池、版本题、反应维护和休息恢复四块。</p></article>
+          <article class="coach-card"><span class="eyebrow">商业建议</span><h4>让“冠军方法论”变成内容产品。</h4><p>不要只做赛后访谈。做拆招课、心态课、版本迁移课，这比单条高光更能沉淀个人品牌。</p></article>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini"><span class="eyebrow">荣誉</span><span class="num">LEGEND</span><h4>荣誉密度已经不适合用普通奖牌数展示。</h4><p>更适合用“跨项目冠军资产”来表达，像游戏账号里的永久称号。</p></article>
+        <article class="mini"><span class="eyebrow">氪金</span><span class="num">PRO</span><h4>这是生产型消费，不是炫耀型消费。</h4><p>真正的投入不是买外观，是买一次更稳定的线下发挥。</p></article>
+        <article class="mini"><span class="eyebrow">风险</span><span class="num">AGE</span><h4>年龄不是问题，恢复节奏才是问题。</h4><p>O1 的建议应该盯疲劳、反应维护和长期手伤，而不是盯“再多练两小时”。</p></article>
+      </div>
+    </section>
+
+    <section class="pack manga" id="v3">
+      <div class="pack-head">
+        <h2>03 漫画冲击页</h2>
+        <p>适合剪辑号、社媒传播和年轻玩家二创。信息更短、更狠、更像“朋友看完想转发到群里”的战报。</p>
+      </div>
+      <div class="grid">
+        <article class="hero">
+          <div class="hero-inner">
+            <div>
+              <span class="eyebrow">C 位分享卡 · Impact Page</span>
+              <h3>老将？<br>不，他是老题库。</h3>
+              <p class="subtitle">你换游戏，他换答案。你看版本，他看人。</p>
+              <p class="coach">O1 教练锐评：小孩最烦人的地方是，你以为自己骗到他了，下一局同一招就没用了。真正的经验不是慢，是让对手的聪明只生效一次。</p>
+            </div>
+            <div class="tag-cloud">
+              <span class="tag">赛点心脏</span>
+              <span class="tag">强对手不怂</span>
+              <span class="tag">被打会记仇，但记的是解法</span>
+              <span class="tag">版本适应快</span>
+            </div>
+          </div>
+        </article>
+        <div class="side">
+          <article class="coach-card"><span class="eyebrow">打法一句话</span><h4>他不是每秒都凶，是在你最不能被凶的时候凶。</h4><p>这种打法用基础数据很难表现。O1 应该把它翻成“压迫时机质量”，而不是只看进攻次数。</p></article>
+          <article class="coach-card"><span class="eyebrow">性格一句话</span><h4>有锋芒，但不靠情绪赢。</h4><p>外放自信能给对手压力，临场调整又能把自信落到手上。这种玩家适合高曝光，也适合做教练型内容。</p></article>
+          <article class="coach-card"><span class="eyebrow">建议一句话</span><h4>下一阶段，把“我会打”升级成“我能教别人怎么打”。</h4><p>职业后半程最贵的不是操作，是把经验讲成体系。</p></article>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini"><span class="eyebrow">年龄</span><span class="num">37</span><h4>不是青春期操作，是成年人的读秒。</h4><p>老将优势应被设计成“判断资产”，而不是被写成年龄标签。</p></article>
+        <article class="mini"><span class="eyebrow">肝度</span><span class="num">MAX</span><h4>这不是熬夜肝，是多年肌肉记忆的复利。</h4><p>O1 要区分“无效在线”和“高质量训练年限”。</p></article>
+        <article class="mini"><span class="eyebrow">荣誉</span><span class="num">WIN</span><h4>赢过还会赢，才是最硬的荣誉。</h4><p>一次冠军是高光，多项目多年代拿结果，才是玩家定位。</p></article>
+      </div>
+    </section>
+
+    <section class="pack dashboard" id="v4">
+      <div class="pack-head">
+        <h2>04 AI 教练仪表盘</h2>
+        <p>适合 O1 产品内页，显得更可信、更高级。它像用户把平台数据接通后，O1 自动生成的一页私人教练档案。</p>
+      </div>
+      <div class="grid">
+        <article class="hero">
+          <div class="hero-inner">
+            <div>
+              <span class="eyebrow">C 位分享卡 · Coach Scan</span>
+              <h3>玩家类型<br>冠军迁移者</h3>
+              <p class="subtitle">核心能力：把一个游戏里的胜利习惯，搬到另一个游戏里继续生效。</p>
+              <p class="coach">O1 教练判断：小孩不是单纯的 KOF 专家，也不是突然适应 SF6。他的底层能力是“规则拆解 + 对手读法 + 高压执行”。这三件事在哪个格斗游戏里都值钱。</p>
+            </div>
+            <div class="power">
+              <div><b>定位</b><span>跨作战术迁移者</span></div>
+              <div><b>人格</b><span>高自尊，高复盘意愿</span></div>
+              <div><b>投入</b><span>职业设备和线下赛优先</span></div>
+              <div><b>建议</b><span>训练效率大于训练时长</span></div>
+            </div>
+          </div>
+        </article>
+        <div class="side">
+          <article class="coach-card"><span class="eyebrow">数据怎么润色</span><h4>不要写“胜率 63%”，写“他赢的方式越来越省力”。</h4><p>O1 的价值是把原始字段转成玩家听得懂、愿意分享、还能指导下一步的语言。</p></article>
+          <article class="coach-card"><span class="eyebrow">自动建议</span><h4>训练要从“继续加量”转向“保护峰值”。</h4><p>建议每周固定高压模拟、录像复盘和身体恢复窗口。37 岁的顶级选手，最稀缺的是状态可持续。</p></article>
+          <article class="coach-card"><span class="eyebrow">产品价值</span><h4>这版最像 O1 真正可落地的 AI 教练。</h4><p>它能承接多平台数据，也能把头像卡、成长图、训练建议和分享图合在同一套系统里。</p></article>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini"><span class="eyebrow">荣誉模型</span><span class="num">RANK</span><h4>荣誉不按数量排，按“难以复制”排。</h4><p>跨项目、跨版本、跨年龄段还赢，权重应高于普通胜场。</p></article>
+        <article class="mini"><span class="eyebrow">性格模型</span><span class="num">MIND</span><h4>自信不等于莽，稳定自评才是冠军性格。</h4><p>O1 可以从连败后表现、赛点选择和复盘行为判断性格。</p></article>
+        <article class="mini"><span class="eyebrow">消费模型</span><span class="num">ROI</span><h4>看钱花在哪，不看花了多少。</h4><p>皮肤型、外设型、赛事型、社交型、内容型，分开判断才像懂玩家。</p></article>
+      </div>
+    </section>
+
+    <section class="pack graffiti" id="v5">
+      <div class="pack-head">
+        <h2>05 街头涂鸦贴纸</h2>
+        <p>适合 B 站、抖音、小红书和群聊传播。视觉更“玩家圈层”，像一张可以贴在主页上的游戏人格海报。</p>
+      </div>
+      <div class="grid">
+        <article class="hero">
+          <div class="hero-inner">
+            <div>
+              <span class="eyebrow">C 位分享卡 · Sticker Wall</span>
+              <h3>别叫叔<br>叫 Boss</h3>
+              <p class="subtitle">从街机房打到世界赛，这种账号不是练出来的，是活出来的。</p>
+              <p class="coach">O1 教练嘴你一句：很多人玩游戏是为了赢一晚上，小孩这种人是把二十多年都押在“我还能赢”上。狂是真的狂，但成绩也是真的硬。</p>
+            </div>
+            <div class="tag-cloud">
+              <span class="tag">老派街机魂</span>
+              <span class="tag">冠军体质</span>
+              <span class="tag">高压不怂</span>
+              <span class="tag">内容可塑性强</span>
+              <span class="tag">中国 FGC 名片</span>
+            </div>
+          </div>
+        </article>
+        <div class="side">
+          <article class="coach-card"><span class="eyebrow">朋友圈文案</span><h4>“我不是年轻了才强，我是强到年轻人还得来追我。”</h4><p>这类文案适合做社交分享，比“胜率、击杀、出场数”更有身份感。</p></article>
+          <article class="coach-card"><span class="eyebrow">玩家人设</span><h4>广州街机房出来的世界级格斗老炮。</h4><p>关键词不必堆满，街机、冠军、卫冕、跨项目、左手摇杆，五个点就够形成记忆。</p></article>
+          <article class="coach-card"><span class="eyebrow">发展建议</span><h4>做“冠军挑战课”，让年轻人来交作业。</h4><p>用短视频挑战题、对局诊断、线下训练营，把荣誉变成互动内容。这比单向吹捧更容易持续破圈。</p></article>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini"><span class="eyebrow">肝度</span><span class="num">20Y</span><h4>在线时长只是浅层，连续热爱才是狠活。</h4><p>O1 可以把玩家多年游玩轨迹包装成“耐力称号”。</p></article>
+        <article class="mini"><span class="eyebrow">打法</span><span class="num">READ</span><h4>你交技能，他交答案。</h4><p>对局阅读是最适合被 AI 教练讲成人话的能力。</p></article>
+        <article class="mini"><span class="eyebrow">下一站</span><span class="num">LAB</span><h4>小孩实验室，比小孩高光更值钱。</h4><p>未来 O1 可以帮他把复盘、训练题和粉丝挑战做成个人档案室。</p></article>
+      </div>
+    </section>
+
+    <footer class="sources">
+      <strong>数据来源和处理方式：</strong>
+      公开资料用于案例骨架，包括小孩曾卓君的出生日期、队伍、项目、EVO/KOF/EWC 荣誉、EWC 2024/2025 街霸6结果、童年街机经历、B 站账号等。
+      页面里的“氪金强度、肝度、性格、后续建议”是 O1 产品化推断示例，不等于官方结论；真实产品应基于用户授权的平台数据、消费记录、游戏时长、赛事记录和内容行为生成。
+    </footer>
+  </main>
+</body>
+</html>
